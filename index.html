@@ -13,9 +13,13 @@
       <canvas id="artwork" aria-hidden="true"></canvas>
 
       <header class="site-header">
-        <h1>Fenton Labs</h1>
+        <h1 class="retro-type">
+            <!-- <span class="site-mark" aria-hidden="true"></span> -->
+            Fenton Labs
+        </h1>
         <button class="about-button" type="button" aria-expanded="false" aria-controls="about">
           About
+          <span class="about-icon" aria-hidden="true"></span>
         </button>
         <section class="about-panel" id="about" aria-label="About Fenton Labs" hidden>
           <p>Fenton Labs is my space for exploring generative art and creative coding on the web.</p>
@@ -23,8 +27,14 @@
       </header>
 
       <div class="sketch-caption">
-        <p id="sketch-name" aria-live="polite">Wire Knot</p>
-        <p class="scroll-hint">Scroll to explore</p>
+        <p id="sketch-name" class="retro-type" aria-live="polite">Wire Knot</p>
+        <div class="scroll-status">
+          <div class="scroll-status-line">
+            <p class="scroll-hint">Scroll to explore</p>
+            <span class="scroll-percent" aria-hidden="true">0%</span>
+          </div>
+          <progress class="scroll-progress" aria-label="Gallery scroll progress" max="100" value="0"></progress>
+        </div>
       </div>
 
       <p class="artwork-fallback" hidden>This artwork requires WebGL 2.</p>

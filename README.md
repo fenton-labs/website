@@ -14,6 +14,12 @@ npm run dev
 
 Open `http://localhost:5173/website/`. To check the production build locally, run `npm run build` followed by `npm run preview` and open `http://localhost:4173/website/`.
 
+## Themes
+
+The site UI palettes live in the `themes` object in `src/themes.js`. Each theme has five colors: `background`, `surface`, `text`, `accent`, and `highlight`. Add another named object with all five colors; `src/themes.css` derives the UI's other shades from them. Select a theme by changing the `data-theme` attribute on the `<html>` element in `index.html`. Changing it at runtime also updates the browser's theme color; unknown names fall back to Synthwave. The HTML theme-color value is the default fallback before JavaScript runs. Themes are intended for dark palettes.
+
+Themes affect the surrounding UI, not the colors inside the independent WebGL sketches. The black in the text mask controls opacity rather than the visible theme color.
+
 ## Sketches
 
 Each sketch in `src/sketches/` has a Chromaton-style `_main_.js` class and `_settings_.js`. It adds objects through `env.addScene()`, updates through `animate(effectController)` with `effectController.time` in milliseconds, and releases its resources in `cleanup()`. The shared `RendererUtil` gives each sketch its own scene and camera on the gallery's single WebGL renderer. The sketches use `renderer.orbitControls: false` in their settings so touch gestures scroll the page.

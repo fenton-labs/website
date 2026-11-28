@@ -1,10 +1,17 @@
 import { MathUtils, WebGLRenderer } from 'three';
 import { RendererUtil } from '../shared/3x-utils/lib/util-renderer.js';
 import { Crossfade } from './crossfade.js';
+
 import { ParticleField } from './sketches/particle-field/_main_.js';
 import particleSettings from './sketches/particle-field/_settings_.js';
+
 import { WireKnot } from './sketches/wire-knot/_main_.js';
 import knotSettings from './sketches/wire-knot/_settings_.js';
+
+import { miniCosmicCruise } from './sketches/mini_cosmic_cruise/_main_.js';
+import cosmicSettings from './sketches/mini_cosmic_cruise/_settings_.js';
+
+import { setupThemes } from './themes.js';
 import './styles.css';
 
 // The fade covers the middle of the page, leaving each sketch fully visible at its end.
@@ -13,6 +20,7 @@ const FADE = .05
 const FADE_START = FADE;
 const FADE_END = 1 - FADE;
 
+setupThemes();
 setupAboutPanel();
 startGallery(document.querySelector('#artwork'));
 
@@ -41,6 +49,8 @@ function startGallery(canvas) {
 
   const label = document.querySelector('#sketch-name');
   const scrollHint = document.querySelector('.scroll-hint');
+  const scrollProgress = document.querySelector('.scroll-progress');
+  const scrollPercent = document.querySelector('.scroll-percent');
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   let frameId;
   let previousTime;
@@ -103,6 +113,12 @@ function startGallery(canvas) {
 
     const hint = progress >= FADE_END ? 'Scroll back to revisit' : 'Scroll to explore';
     if (scrollHint.textContent !== hint) scrollHint.textContent = hint;
+
+    const percent = Math.round(progress * 100);
+    if (scrollProgress.value !== percent) {
+      scrollProgress.value = percent;
+      scrollPercent.textContent = `${percent}%`;
+    }
   }
 
   function resize() {
