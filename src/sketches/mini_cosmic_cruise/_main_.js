@@ -5,12 +5,13 @@ import Stats from 'three/addons/libs/stats.module.js';
 import { RendererUtil } from  '../../../shared/3x-utils/lib/util-renderer.js';
 
 import { terrainClass } from './class-terrain.js'; 
-import { spaceshipClass } from './class-spaceship.js';
+// import { spaceshipClass } from './class-spaceship.js';
 import { MapViewer } from './class-map-viewer.js';
 import { starfieldClass } from './class-starfield.js';
 
 export class miniCosmicCruise {
-    constructor() {
+    constructor( env ) {
+        // if (effectControllerInput) effectController = effectControllerInput;
         this.effectController = effectController;
         // Initialize centralized flight time
         this.flightTime = 0;
@@ -18,7 +19,8 @@ export class miniCosmicCruise {
         this.lastStarfieldTime = performance.now();
         this.flyingSpeed = effectController.parameters.flyingSpeed/100;
         
-        this.env = new RendererUtil(effectController);
+        // this.env = new RendererUtil(effectController, { renderer });
+        this.env = env;
         
         this.terrain = new terrainClass(effectController)
         // this.scene.add(this.terrain.objectContainer); // Add the plane to the scene
@@ -43,17 +45,17 @@ export class miniCosmicCruise {
 
         let shipPosition = (effectController.planeY/2) *.8
         let shipScale = 3
-        this.spaceship = new spaceshipClass(effectController)
-        this.spaceship.init().then(() => {
-            this.spaceship.objectOut.scale.x = shipScale
-            this.spaceship.objectOut.scale.y = shipScale
-            this.spaceship.objectOut.scale.z = shipScale
-            this.spaceship.objectOut.position.z = (shipPosition)
-            // debugger
-            // this.spaceship.objectOut.rotateY(PI/4)
-            this.env.addScene(this.spaceship.objectOut)
-            // animate()
-        });
+        // this.spaceship = new spaceshipClass(effectController)
+        // this.spaceship.init().then(() => {
+        //     this.spaceship.objectOut.scale.x = shipScale
+        //     this.spaceship.objectOut.scale.y = shipScale
+        //     this.spaceship.objectOut.scale.z = shipScale
+        //     this.spaceship.objectOut.position.z = (shipPosition)
+        //     // debugger
+        //     // this.spaceship.objectOut.rotateY(PI/4)
+        //     this.env.addScene(this.spaceship.objectOut)
+        //     // animate()
+        // });
 
         if (effectController.starField) {
             this.starfield = new starfieldClass(effectController)
@@ -86,18 +88,18 @@ export class miniCosmicCruise {
         
         this.terrain.animate(this.effectController, this.flightTime);
 
-        if (this.starfield) {
-            const twinkleAmount = externalEffectController?.parameters?.twinkleAmount
-                ?? this.effectController.parameters.twinkleAmount
-                ?? 0;
-            this.starfield.twinkle(twinkleAmount, this.starfieldTime);
-        }
+        // if (this.starfield) {
+        //     const twinkleAmount = externalEffectController?.parameters?.twinkleAmount
+        //         ?? this.effectController.parameters.twinkleAmount
+        //         ?? 0;
+        //     this.starfield.twinkle(twinkleAmount, this.starfieldTime);
+        // }
         
         let pos0 = this.terrain.getValleyCameraPosition()
         let pos1 = this.terrain.getValleyShipPosition()
         let pos2 = this.terrain.getValleyLookatPosition()
 
-        this.spaceship.animate(pos0,pos1,pos2);
+        // this.spaceship.animate(pos0,pos1,pos2);
 
         this.env.camera.position.lerp(new THREE.Vector3(pos0.x,pos0.y+20,pos0.z+20), 0.8);
 

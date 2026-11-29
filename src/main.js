@@ -2,11 +2,11 @@ import { MathUtils, WebGLRenderer } from 'three';
 import { RendererUtil } from '../shared/3x-utils/lib/util-renderer.js';
 import { Crossfade } from './crossfade.js';
 
-import { ParticleField } from './sketches/particle-field/_main_.js';
-import particleSettings from './sketches/particle-field/_settings_.js';
+import { starField } from './sketches/particle-field/_main_.js';
+import starSettings from './sketches/particle-field/_settings_.js';
 
 import { WireKnot } from './sketches/wire-knot/_main_.js';
-import knotSettings from './sketches/wire-knot/_settings_.js';
+import sketch1Settings from './sketches/wire-knot/_settings_.js';
 
 import { miniCosmicCruise } from './sketches/mini_cosmic_cruise/_main_.js';
 import cosmicSettings from './sketches/mini_cosmic_cruise/_settings_.js';
@@ -43,8 +43,9 @@ function startGallery(canvas) {
 
   // The gallery owns the WebGL context. Each sketch gets its own scene and camera.
   const renderer = new WebGLRenderer({ canvas, context, alpha: true, antialias: true });
-  const knot = new WireKnot(new RendererUtil(knotSettings, { renderer }));
-  const particles = new ParticleField(new RendererUtil(particleSettings, { renderer }));
+//   const sketch1 = new WireKnot(new RendererUtil(sketch1Settings, { renderer }));
+  const sketch1 = new miniCosmicCruise(new RendererUtil(cosmicSettings, { renderer }));
+  const sketch2 = new starField(new RendererUtil(starSettings, { renderer }));
   const crossfade = new Crossfade(renderer);
 
   const label = document.querySelector('#sketch-name');
@@ -54,8 +55,8 @@ function startGallery(canvas) {
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   let frameId;
   let previousTime;
-  let knotTime = 0;
-  let particleTime = 0;
+  let sketch1Time = 0;
+  let sketch2Time = 0;
 
   function render(now) {
     frameId = undefined;
@@ -84,23 +85,23 @@ function startGallery(canvas) {
   function renderSketches(blend, delta) {
     // Each sketch keeps its own elapsed time. A hidden sketch resumes from where it paused.
     if (blend < 1) {
-      knotTime += delta;
-      knot.animate({ time: knotTime });
+      sketch1Time += delta;
+      sketch1.animate({ time: sketch1Time });
     }
     if (blend > 0) {
-      particleTime += delta;
-      particles.animate({ time: particleTime });
+      sketch2Time += delta;
+      sketch2.animate({ time: sketch2Time });
     }
 
     if (blend === 0) {
-      knot.env.render(null);
+      sketch1.env.render(null);
     } else if (blend === 1) {
-      particles.env.render(null);
+      sketch2.env.render(null);
     } else {
       // Only the overlap needs two offscreen renders and a full-screen blend.
-      const textureA = knot.env.render(crossfade.targetA);
-      const textureB = particles.env.render(crossfade.targetB);
-      crossfade.render(textureA, textureB, blend);
+      const texture1 = sketch1.env.render(crossfade.targetA);
+      const texture2 = sketch2.env.render(crossfade.targetB);
+      crossfade.render(texture1, texture2, blend);
     }
   }
 
@@ -128,9 +129,9 @@ function startGallery(canvas) {
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
     renderer.setSize(width, height, false);
     crossfade.resize(canvas.width, canvas.height);
-    knot.env.resize(width, height);
-    particles.env.resize(width, height);
-    particles.resize(width, height);
+    sketch1.env.resize(width, height);
+    sketch2.env.resize(width, height);
+    sketch2.resize(width, height);
     requestFrame();
   }
 
@@ -154,10 +155,10 @@ function startGallery(canvas) {
 
     listeners.abort();
     window.cancelAnimationFrame(frameId);
-    knot.cleanup();
-    particles.cleanup();
-    knot.env.dispose();
-    particles.env.dispose();
+    sketch1.cleanup();
+    sketch2.cleanup();
+    sketch1.env.dispose();
+    sketch2.env.dispose();
     crossfade.dispose();
     renderer.dispose();
   }

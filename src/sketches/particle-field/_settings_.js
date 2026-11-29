@@ -1,16 +1,23 @@
+import * as THREE from 'three';
+
 export default {
   renderer: {
-    cameraType: 'orthographic',
-    orthographicHalfHeight: 3.2,
-    bgColor: null,
-    orbitControls: false,
+          // renderer: 'WebGPURenderer',
+          cameraType: 'perspective',
+          cameraPosition: new THREE.Vector3(0,1000,0),
+          // cameraLight: 50,
+          bgColor: null, 
+          orbitControls: false,
   },
   post: {
-    bloom: {
-      strength: 10.5,
-      radius: .4,
-      threshold: 0.2,
-    }
+        bloom: {
+            strength: 1.75,
+            radius: .5,
+            threshold: 0.0005
+        },
+        rgbDelay: {
+            intensity: 1.25,
+        }
   },
   count: 1900,
   seed: 28,

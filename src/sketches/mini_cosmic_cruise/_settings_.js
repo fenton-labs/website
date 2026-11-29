@@ -94,7 +94,7 @@ var effectController = {
     backgroundColor: new THREE.Color(.1,.1,.1),
 
     starField: true,
-    mapViewer: true,
+    mapViewer: false,
 
 }
 

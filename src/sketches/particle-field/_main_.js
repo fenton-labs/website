@@ -1,11 +1,15 @@
 import { BufferAttribute, BufferGeometry, Color, Points, PointsMaterial } from 'three';
 import { mapRange } from '../../../shared/3x-utils/lib/functions.js';
 import settings from './_settings_.js';
+import effectController from './_settings_.js';
+import { starfieldClass } from './class-starfield.js';
 
-export class ParticleField {
+export class starField {
   constructor(env) {
     this.env = env;
-    this.setupScene();
+    this.starfield = new starfieldClass(effectController)
+    this.object = this.starfield.getObject()
+    this.env.addScene(this.object);
   }
 
   setupScene() {
@@ -46,7 +50,13 @@ export class ParticleField {
 
   animate(effectController) {
     const elapsed = effectController.time / 1000;
-    this.object.rotation.set(0.42, -0.12, elapsed * 0.16);
+    // this.object.rotation.set(0.42, -0.12, elapsed * 0.16);
+    // if (this.starfield) {
+    //     const twinkleAmount = effectController?.parameters?.twinkleAmount
+    //         ?? effectController.parameters.twinkleAmount
+    //         ?? 0;
+        this.starfield.twinkle(1.5, elapsed);
+    // }
   }
 
   resize(width, height) {

@@ -1,6 +1,6 @@
 // import './style.css'
 import * as THREE from 'three';
-import { MeshLineGeometry, MeshLineMaterial} from 'meshline'
+// import { MeshLineGeometry, MeshLineMaterial} from 'meshline'
 import { createNoise2D } from 'simplex-noise';
 const noise2D = createNoise2D();
 const PI=3.14;
@@ -209,23 +209,23 @@ export class terrainClass {
     }
   }
 
-  valleyHelperInit() {
-    // debugger;
-    this.valleyGeometry = new MeshLineGeometry();
-    this.valleyGeometry.setPoints(this.valleyCurve.getPoints(50))
-    // this.valleyGeometry.needsUpdate = true;
-    this.valleyCurveLineMaterial = new MeshLineMaterial({ 
-        color: this.color, 
-        lineWidth: .4, 
-        dashArray: 0, 
-        transparent:true,
-        dashRatio: 0
-    });
+//   valleyHelperInit() {
+//     // debugger;
+//     this.valleyGeometry = new MeshLineGeometry();
+//     this.valleyGeometry.setPoints(this.valleyCurve.getPoints(50))
+//     // this.valleyGeometry.needsUpdate = true;
+//     this.valleyCurveLineMaterial = new MeshLineMaterial({ 
+//         color: this.color, 
+//         lineWidth: .4, 
+//         dashArray: 0, 
+//         transparent:true,
+//         dashRatio: 0
+//     });
 
-    this.mesh = new THREE.Mesh(this.valleyGeometry, this.valleyCurveLineMaterial);
-    this.mesh.rotation.x = -PI/2;
-    this.objectContainer.add(this.mesh.clone())
-  }
+//     this.mesh = new THREE.Mesh(this.valleyGeometry, this.valleyCurveLineMaterial);
+//     this.mesh.rotation.x = -PI/2;
+//     this.objectContainer.add(this.mesh.clone())
+//   }
 
   valleyGenerator(flightTime) {
     this.points = [];
