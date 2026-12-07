@@ -8,14 +8,17 @@
 
   --color-text-muted: color-mix(in srgb, var(--color-text) 75%, var(--color-accent));
   --color-heading-glow: color-mix(in srgb, var(--color-accent) 46%, transparent);
-  --color-caption-shadow: color-mix(in srgb, var(--color-surface) 75%, var(--color-accent));
+  --color-caption-shadow: color-mix(in srgb, color-mix(in srgb, var(--color-surface) 75%, var(--color-accent)) 65%, transparent);
   --color-button-background: var(--color-surface);
   --color-button-background-active: color-mix(in srgb, var(--color-surface) 85%, var(--color-accent));
-  --color-button-border: color-mix(in srgb, var(--color-accent) 65%, var(--color-surface));
-  --color-button-shadow: color-mix(in srgb, var(--color-accent) 30%, transparent);
-  --color-panel-background: color-mix(in srgb, var(--color-surface) 85%, var(--color-background));
-  --color-panel-border: color-mix(in srgb, var(--color-accent) 55%, var(--color-surface));
-  --color-panel-shadow: color-mix(in srgb, var(--color-background) 70%, transparent);
+  /* --color-button-border: color-mix(in srgb, var(--color-accent) 65%, var(--color-surface)); */
+  --color-button-border: var(--color-highlight);
+  --color-button-shadow: color-mix(in srgb, var(--color-surface) 30%, transparent);
+  /* --color-panel-background: color-mix(in srgb, var(--color-surface) 85%, var(--color-background)); */
+  --color-panel-background: var(--color-surface);
+  /* --color-panel-border: color-mix(in srgb, var(--color-accent) 55%, var(--color-surface)); */
+  --color-panel-border: var(--color-highlight);
+  /* --color-panel-shadow: color-mix(in srgb, var(--color-background) 70%, transparent); */
   --color-meter-track: color-mix(in srgb, var(--color-surface) 90%, var(--color-text));
   --color-meter-gap: var(--color-background);
 }

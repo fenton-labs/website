@@ -53,6 +53,14 @@ body, h1, p {
 
 /* Keep the tops of the letters solid and cut stripes through the lower portion. */
 .retro-type {
+  padding-inline-end: 0.22em;
+  font-family: var(--display);
+  font-style: italic;
+  font-weight: 900;
+  line-height: 1.06;
+  letter-spacing: 0.025em;
+  text-transform: uppercase;
+  text-shadow: 2px 2px var(--color-caption-shadow);
   mask-image: linear-gradient(to bottom,
     /* #000 0 55%, transparent 55% 60%, */
     #000 60% 65%, transparent 65% 70%,
@@ -65,11 +73,7 @@ h1 {
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  padding-inline-end: 0.22em;
-  font: italic 900 clamp(1.1rem, 2.25vw, 1.85rem) / 1 var(--display);
-  letter-spacing: 0.035em;
-  text-transform: uppercase;
-  text-shadow: 0 0 18px var(--color-heading-glow);
+  font-size: clamp(1.1rem, 2.25vw, 1.85rem);
 }
 
 .about-button {
@@ -94,8 +98,8 @@ h1 {
   width: 0.65rem;
   height: 0.65rem;
   background:
-    linear-gradient(var(--color-accent), var(--color-accent)) center / 100% 1px no-repeat,
-    linear-gradient(var(--color-accent), var(--color-accent)) center / 1px 100% no-repeat;
+    linear-gradient(var(--color-highlight), var(--color-highlight)) center / 100% 1px no-repeat,
+    linear-gradient(var(--color-highlight), var(--color-highlight)) center / 1px 100% no-repeat;
 }
 
 .about-button:hover, .about-button[aria-expanded="true"] {
@@ -119,7 +123,7 @@ h1 {
   width: min(100%, 22rem);
   padding: 1rem 1.15rem;
   border: 1px solid var(--color-panel-border);
-  border-top: 2px solid var(--color-accent);
+  border-top: 2px solid var(--color-highlight);
   background: color-mix(in srgb, var(--color-panel-background) 85%, transparent);
   box-shadow: 0 10px 30px var(--color-panel-shadow);
   line-height: 1.55;
@@ -134,11 +138,7 @@ h1 {
 }
 
 #sketch-name {
-  font: italic 900 clamp(1.2rem, 3.65vw, 2.65rem) / 1.06 var(--display);
-  padding-inline-end: 0.22em;
-  letter-spacing: 0.025em;
-  text-transform: uppercase;
-  text-shadow: 2px 2px var(--color-caption-shadow);
+  font-size: clamp(1.2rem, 3.65vw, 2.65rem);
 }
 
 .scroll-status {
@@ -166,7 +166,7 @@ h1 {
   display: block;
   width: 100%;
   height: 0.3rem;
-  border: 0;
+  border: .25px solid var(--color-highlight);
   appearance: none;
   background: var(--meter-track);
 }

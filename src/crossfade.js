@@ -6,11 +6,15 @@ export class Crossfade {
     this.renderer = renderer;
     this.targetA = new WebGLRenderTarget();
     this.targetB = new WebGLRenderTarget();
+    this.targetA.samples = 4;
+    this.targetB.samples = 4;
+    this.output = new WebGLRenderTarget();
     this.material = new ShaderMaterial({
       uniforms: {
         textureA: { value: null },
         textureB: { value: null },
         progress: { value: 0 },
+        linearOutput: { value: false },
       },
       vertexShader: /* glsl */`
         varying vec2 vUv;
@@ -24,6 +28,7 @@ export class Crossfade {
         uniform sampler2D textureA;
         uniform sampler2D textureB;
         uniform float progress;
+        uniform bool linearOutput;
         varying vec2 vUv;
 
         void main() {
@@ -31,9 +36,13 @@ export class Crossfade {
 
           // Convert straight color to the canvas color space, then restore premultiplied alpha.
           // This lets the CSS background show through transparent areas of either sketch.
-          gl_FragColor = vec4(color.rgb / max(color.a, 0.00001), color.a);
-          #include <colorspace_fragment>
-          #include <premultiplied_alpha_fragment>
+          if (linearOutput) {
+            gl_FragColor = color;
+          } else {
+            gl_FragColor = vec4(color.rgb / max(color.a, 0.00001), color.a);
+            #include <colorspace_fragment>
+            #include <premultiplied_alpha_fragment>
+          }
         }
       `,
       blending: NoBlending,
@@ -48,20 +57,24 @@ export class Crossfade {
   resize(width, height) {
     this.targetA.setSize(width, height);
     this.targetB.setSize(width, height);
+    this.output.setSize(width, height);
   }
 
-  render(textureA, textureB, progress) {
+  render(textureA, textureB, progress, target = null) {
     this.material.uniforms.textureA.value = textureA;
     this.material.uniforms.textureB.value = textureB;
     this.material.uniforms.progress.value = progress;
+    this.material.uniforms.linearOutput.value = target !== null;
 
-    this.renderer.setRenderTarget(null);
+    this.renderer.setRenderTarget(target);
     this.quad.render(this.renderer);
+    return target?.texture;
   }
 
   dispose() {
     this.targetA.dispose();
     this.targetB.dispose();
+    this.output.dispose();
     this.material.dispose();
     this.quad.dispose();
   }

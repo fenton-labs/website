@@ -15,9 +15,9 @@ var effectController = {
 
     post: {
         bloom: {
-            strength: .75,
-            radius: .5,
-            threshold: 0.0005
+            strength: .1,
+            radius: .1,
+            threshold: 0.01
         },
         rgbDelay: {
             intensity: 1.25,
@@ -95,6 +95,11 @@ var effectController = {
 
     starField: true,
     mapViewer: false,
+    showTerrain: true,
+
+    starfieldPosition: new THREE.Vector3(0, 0, -100000),
+    starRange: 2000000,
+    starSizeScale: 1
 
 }
 

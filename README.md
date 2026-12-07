@@ -24,7 +24,11 @@ Themes affect the surrounding UI, not the colors inside the independent WebGL sk
 
 Each sketch in `src/sketches/` has a Chromaton-style `_main_.js` class and `_settings_.js`. It adds objects through `env.addScene()`, updates through `animate(effectController)` with `effectController.time` in milliseconds, and releases its resources in `cleanup()`. The shared `RendererUtil` gives each sketch its own scene and camera on the gallery's single WebGL renderer. The sketches use `renderer.orbitControls: false` in their settings so touch gestures scroll the page.
 
-The gallery renders a single sketch directly at either end of the scroll range. During the fade it renders both sketches offscreen and blends their textures. To enable independent postprocessing, set `post` in a sketch's `_settings_.js`, for example `post: { rgbShift: { amount: 0.002 } }`. During a fade the compositor uses each enabled composer's finished `readBuffer.texture`, which should stay in linear color with premultiplied alpha for blending.
+The gallery renders sketches offscreen and crossfades them before a single shared postprocessing pipeline. Each sketch's `post` settings are its effect preset; parameters and effect wetness transition with the scroll. The gallery keeps scene-dependent `focus` and `ssaa` processing per sketch. Click or tap the artwork for a short glitch; scrolling can also trigger occasional glitches. Interactive controls are excluded, and glitches are disabled for reduced motion.
+
+Glitch controls live in `GLITCH` in `src/main.js`, not in individual sketch presets. `dtSize` is the resolution of the glitch's displacement texture, `amount` controls RGB shift and noise, and `columnSize` controls the width of its distortion bands. Click and scroll strength, duration, chance, and cooldown are configured there too.
+
+Standalone sketches continue to use their existing per-sketch postprocessing by default. The shared-pipeline opt-in is described in the 3x utilities README. Since the shared effects process the combined image, temporal effects such as RGB delay share their history during transitions.
 
 ## Deployment
 

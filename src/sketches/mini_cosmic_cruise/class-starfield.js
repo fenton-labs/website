@@ -4,6 +4,8 @@ export class starfieldClass {
   constructor(effectController = {}) {
     this.starCount = effectController.starCount ?? 2000;
     this.range = effectController.starRange ?? 5000;
+    this.starfieldPosition = effectController.starfieldPosition ?? new THREE.Vector3(0, 0, -100);
+    this.starSizeScale = effectController.starSizeScale ?? 1;
     this.twinkleAmount = Math.max(
       effectController.parameters?.twinkleAmount ?? 0,
       0
@@ -16,13 +18,13 @@ export class starfieldClass {
     const sizes = new Float32Array(this.starCount);
 
     for (let i = 0; i < this.starCount; i++) {
-      positions[i * 3] = (Math.random() - 0.5) * this.range;
-      positions[i * 3 + 1] = Math.random() * this.range;
-      positions[i * 3 + 2] = (Math.random() - 1.0) * this.range;
+      positions[i * 3] = this.starfieldPosition.x + (Math.random() - 0.5) * this.range;
+      positions[i * 3 + 1] = this.starfieldPosition.y + (Math.random() - 0.5) * this.range;
+      positions[i * 3 + 2] = this.starfieldPosition.z + (Math.random() - 0.5) * this.range;
 
       phases[i] = Math.random() * Math.PI * 2;
       frequencies[i] = 1.2 + Math.random() * 3.8;
-      sizes[i] = 1.5 + Math.random() * 3.5;
+      sizes[i] = 1.5 + Math.random() * 3.5 * this.starSizeScale;
     }
 
     this.geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
@@ -55,8 +57,7 @@ export class starfieldClass {
           vBrightness = uTwinkleAmount > 0.0 ? 0.35 + shimmer * 0.65 : 1.0;
 
           gl_Position = projectionMatrix * mvPosition;
-          gl_PointSize = aSize * uPixelRatio *
-            clamp(250.0 / max(-mvPosition.z, 1.0), 0.55, 2.5);
+            gl_PointSize = clamp(250.0 / max(-mvPosition.z, 1.0), 0.55, 2.5) * uPixelRatio * aSize;
         }
       `,
       fragmentShader: `

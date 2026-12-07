@@ -2,10 +2,11 @@
 export const themes = {
   synthwave: {
     background: '#111111',
-    surface: '#0c120d',
+    surface: '#000000',
     text: '#f0fff5',
-    accent: 'rgb(66, 245, 182)',
-    highlight: 'rgb(66, 245, 182)',
+    accent: 'rgb(0, 0, 0)',
+    // accent: 'rgb(66, 245, 182)',
+    highlight: 'rgb(60, 200, 180)',
     // highlight: '#fb928b',
   },
 };

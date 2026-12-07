@@ -11,8 +11,8 @@ export default {
   },
   post: {
         bloom: {
-            strength: 1.75,
-            radius: .5,
+            strength: .075,
+            radius: .05,
             threshold: 0.0005
         },
         rgbDelay: {

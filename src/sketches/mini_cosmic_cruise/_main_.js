@@ -24,7 +24,8 @@ export class miniCosmicCruise {
         
         this.terrain = new terrainClass(effectController)
         // this.scene.add(this.terrain.objectContainer); // Add the plane to the scene
-        this.env.addScene(this.terrain.objectContainer);
+        
+        if(this.effectController.showTerrain) this.env.addScene(this.terrain.objectContainer);
         
         // console.log(this.env.postprocessing.composer.renderer.getRenderTarget())
         // debugger
@@ -69,7 +70,7 @@ export class miniCosmicCruise {
         this.lastStarfieldTime = now;
         this.starfieldTime += starfieldDelta;
 
-        if (this.env.postprocessing.crtPass) {
+        if (this.env.postprocessing?.crtPass) {
             this.env.postprocessing.crtPass.uniforms.screenSize.value = effectController.parameters.crtScreenSize
         }
 
@@ -79,7 +80,7 @@ export class miniCosmicCruise {
                 planeY: effectController.planeY,
                 heightMapTexture: this.terrain.heightMapTexture,
                 borderColor: effectController.color,
-                parentContainer: this.env.postprocessing.composer.renderer.domElement.parentElement
+                parentContainer: this.env.renderer.domElement.parentElement
             });
         }
         // Increment centralized flight time
