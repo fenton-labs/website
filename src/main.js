@@ -174,6 +174,7 @@ function startGallery(canvas) {
     if (event.persisted) return;
 
     listeners.abort();
+    canvasResizeObserver?.disconnect();
     window.cancelAnimationFrame(frameId);
     sketch1.cleanup();
     sketch2.cleanup();
@@ -187,6 +188,9 @@ function startGallery(canvas) {
   // Use one signal so teardown removes all of the gallery's event listeners.
   const listeners = new AbortController();
   const { signal } = listeners;
+  // Dynamic viewport units can change as mobile browser chrome expands or collapses.
+  const canvasResizeObserver = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(resize);
+  canvasResizeObserver?.observe(canvas);
   document.addEventListener('click', event => {
     if (reducedMotion.matches || event.button !== 0 ||
         event.target.closest('button, a, input, select, textarea, [role="button"], [contenteditable="true"]')) return;

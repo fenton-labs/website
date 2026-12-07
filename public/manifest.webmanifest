@@ -1,0 +1,18 @@
+{
+  "name": "Fenton Labs",
+  "short_name": "Fenton Labs",
+  "description": "Generative art experiments by Fenton Labs.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "background_color": "#000000",
+  "theme_color": "#000000",
+  "icons": [
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -30,6 +30,12 @@ Glitch controls live in `GLITCH` in `src/main.js`, not in individual sketch pres
 
 Standalone sketches continue to use their existing per-sketch postprocessing by default. The shared-pipeline opt-in is described in the 3x utilities README. Since the shared effects process the combined image, temporal effects such as RGB delay share their history during transitions.
 
+## Mobile and home screen
+
+The gallery uses native document scrolling, so mobile browsers can collapse their browser controls as you scroll. Its fixed canvas follows the dynamic viewport, with a viewport-height fallback for older browsers. Browser chrome behavior varies by browser and device; installation is not required.
+
+The web app manifest requests fullscreen when the site is launched from the home screen. Browsers and operating systems may instead use standalone display or retain some system UI. On iOS, use Safari's Share menu and choose **Add to Home Screen**; iOS does not support the Fullscreen API on iPhone. The manifest and icon URLs are relative to the deployed site, including the `/website/` GitHub Pages base. The supplied SVG icon is used by browsers that support it; iOS may use a generated home-screen thumbnail because it requires a raster Apple touch icon. This site does not provide offline support.
+
 ## Deployment
 
 In the GitHub repository, set **Settings → Pages → Build and deployment → Source** to **GitHub Actions**. Add the `UTILS_READ_TOKEN` Actions repository secret with a fine-grained GitHub token that has read-only **Contents** access to `fenton-labs/3xperiments-utils`. The workflow checks out the exact utilities commit recorded by the submodule. A push to `main` builds and publishes `dist/`. Check the **Deploy to GitHub Pages** workflow in the Actions tab for the deployment status.
