@@ -2,24 +2,18 @@ import { MathUtils, WebGLRenderer } from 'three';
 import { RendererUtil } from '../shared/3x-utils/lib/util-renderer.js';
 import { Crossfade } from './crossfade.js';
 import { PostprocessingTransition } from './postprocessing-transition.js';
+import { AudioUtil } from '../shared/3x-utils/lib/util-audio.js';
 
-import { starField } from './sketches/particle-field/_main_.js';
-import starSettings from './sketches/particle-field/_settings_.js';
-
-import { WireKnot } from './sketches/wire-knot/_main_.js';
-import sketch1Settings from './sketches/wire-knot/_settings_.js';
-
-import { miniCosmicCruise } from './sketches/mini_cosmic_cruise/_main_.js';
-import cosmicSettings from './sketches/mini_cosmic_cruise/_settings_.js';
-
+import manifest from './sketches.json';
+import { getBlend, getTransition, resolveSketches } from './gallery-sequence.js';
 import { setupThemes } from './themes.js';
 import './styles.css';
 
-// The fade covers the middle of the page, leaving each sketch fully visible at its end.
-const FADE = .05
-
-const FADE_START = FADE;
-const FADE_END = 1 - FADE;
+const sketchDefinitions = resolveSketches(
+  manifest,
+  import.meta.glob('./sketches/*/_main_.js', { eager: true }),
+  import.meta.glob('./sketches/*/_settings_.js', { eager: true }),
+);
 
 // Shared across sketches; dtSize controls the glitch displacement texture resolution.
 const GLITCH = {
@@ -55,25 +49,57 @@ function startGallery(canvas) {
     return;
   }
 
+  const gallery = document.querySelector('.gallery');
+  const galleryHeight = 100 + (sketchDefinitions.length - 1) * 140;
+  gallery.style.setProperty('--gallery-height-vh', `${galleryHeight}vh`);
+  gallery.style.setProperty('--gallery-height-dvh', `${galleryHeight}dvh`);
+
   // The gallery owns the WebGL context. Each sketch gets its own scene and camera.
   const renderer = new WebGLRenderer({ canvas, context, alpha: true, antialias: true });
-//   const sketch1 = new WireKnot(new RendererUtil(sketch1Settings, { renderer }));
-  const sketch1 = new miniCosmicCruise(new RendererUtil(cosmicSettings, { renderer, sharedPostprocessing: true }));
-  const sketch2 = new starField(new RendererUtil(starSettings, { renderer, sharedPostprocessing: true }));
+  const sketches = sketchDefinitions.map(({ name, Sketch, settings }) => ({
+    name,
+    settings,
+    sketch: new Sketch(new RendererUtil(settings, { renderer, sharedPostprocessing: true })),
+    time: 0,
+  }));
   const crossfade = new Crossfade(renderer);
-  const postprocessing = new PostprocessingTransition(renderer, cosmicSettings, starSettings, GLITCH);
+  const postprocessing = new PostprocessingTransition(renderer, sketches.map(entry => entry.settings), GLITCH);
+
+  // One AudioContext for the page; each sketch gets its own AudioUtil built from
+  // the `audio` block in its own settings. Created on first user gesture so the
+  // context starts in the running state (browser autoplay policy).
+  const audio = { context: null, stream: null };
+
+  async function initAudio() {
+    if (audio.context) return;
+    audio.context = new AudioContext();
+    try {
+      if (audio.context.state === 'suspended') await audio.context.resume();
+      audio.stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    } catch (error) {
+      console.warn('Audio input unavailable; sketches run without audio.', error);
+      return;
+    }
+    for (const entry of sketches) {
+      const config = { audio: { ...entry.settings.audio, context: audio.context } };
+      entry.audioUtil = new AudioUtil(config);
+      entry.audioUtil.loadStream(audio.stream, config);
+    }
+    requestFrame();
+  }
 
   const label = document.querySelector('#sketch-name');
+  const scrollStatus = document.querySelector('.scroll-status');
   const scrollHint = document.querySelector('.scroll-hint');
   const scrollProgress = document.querySelector('.scroll-progress');
   const scrollPercent = document.querySelector('.scroll-percent');
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   let frameId;
   let previousTime;
-  let sketch1Time = 0;
-  let sketch2Time = 0;
+  let activePair = -1;
   let lastScrollGlitch = -Infinity;
   let clickGlitchUntil = 0;
+  scrollStatus.hidden = sketches.length === 1;
 
   function render(now) {
     frameId = undefined;
@@ -84,9 +110,10 @@ function startGallery(canvas) {
     previousTime = now;
 
     const progress = getScrollProgress();
-    const blend = MathUtils.clamp((progress - FADE_START) / (FADE_END - FADE_START), 0, 1);
-    renderSketches(blend, delta, now);
-    updateCaption(progress);
+    const transition = getTransition(progress, sketches.length);
+    const blend = getBlend(transition.progress);
+    renderSketches(transition.index, blend, delta, now);
+    updateCaption(progress, transition, blend);
 
     // With reduced motion, scroll and resize events still request a frame.
     if (!reducedMotion.matches) requestFrame();
@@ -99,39 +126,50 @@ function startGallery(canvas) {
     return MathUtils.clamp(window.scrollY / Math.max(1, scrollRange), 0, 1);
   }
 
-  function renderSketches(blend, delta, now) {
+  function renderSketches(index, blend, delta, now) {
+    const first = sketches[index];
+    const second = sketches[Math.min(index + 1, sketches.length - 1)];
+    if (activePair !== index) {
+      postprocessing.setPresets(first.settings, second.settings);
+      activePair = index;
+    }
+
     // Each sketch keeps its own elapsed time. A hidden sketch resumes from where it paused.
     if (blend < 1) {
-      sketch1Time += delta;
-      sketch1.animate({ time: sketch1Time });
+      first.time += delta;
+      first.audioUtil?.update();
+      first.sketch.animate({ time: first.time, audioContext: audio.context, audioUtil: first.audioUtil });
     }
     if (blend > 0) {
-      sketch2Time += delta;
-      sketch2.animate({ time: sketch2Time });
+      second.time += delta;
+      if (second !== first) second.audioUtil?.update();
+      second.sketch.animate({ time: second.time, audioContext: audio.context, audioUtil: second.audioUtil });
     }
 
     let texture;
     if (blend === 0) {
-      texture = sketch1.env.render(crossfade.targetA);
+      texture = first.sketch.env.render(crossfade.targetA);
     } else if (blend === 1) {
-      texture = sketch2.env.render(crossfade.targetB);
+      texture = second.sketch.env.render(crossfade.targetB);
     } else {
       // Only the overlap needs two scene renders and a full-screen blend.
-      const texture1 = sketch1.env.render(crossfade.targetA);
-      const texture2 = sketch2.env.render(crossfade.targetB);
+      const texture1 = first.sketch.env.render(crossfade.targetA);
+      const texture2 = second.sketch.env.render(crossfade.targetB);
       texture = crossfade.render(texture1, texture2, blend, crossfade.output);
     }
     postprocessing.render(texture, blend, now, reducedMotion.matches);
   }
 
-  function updateCaption(progress) {
+  function updateCaption(progress, transition, blend) {
     // Show the transition label around the middle of the fade.
     let name = 'Transition';
-    if (progress < 0.42) name = 'Cosmic Cruise';
-    if (progress > 0.58) name = 'Particle Field';
+    if (transition.progress < 0.42) name = sketches[transition.index].name;
+    if (transition.progress > 0.58) name = sketches[transition.index + 1].name;
     if (label.textContent !== name) label.textContent = name;
 
-    const hint = progress >= FADE_END ? 'Scroll back to revisit' : 'Scroll to explore';
+    const hint = transition.index === sketches.length - 2 && blend === 1
+      ? 'Scroll back to revisit'
+      : 'Scroll to explore';
     if (scrollHint.textContent !== hint) scrollHint.textContent = hint;
 
     const percent = Math.round(progress * 100);
@@ -149,9 +187,10 @@ function startGallery(canvas) {
     renderer.setSize(width, height, false);
     crossfade.resize(canvas.width, canvas.height);
     postprocessing.resize(width, height);
-    sketch1.env.resize(width, height);
-    sketch2.env.resize(width, height);
-    sketch2.resize(width, height);
+    for (const { sketch } of sketches) {
+      sketch.env.resize(width, height);
+      sketch.resize?.(width, height);
+    }
     requestFrame();
   }
 
@@ -176,13 +215,15 @@ function startGallery(canvas) {
     listeners.abort();
     canvasResizeObserver?.disconnect();
     window.cancelAnimationFrame(frameId);
-    sketch1.cleanup();
-    sketch2.cleanup();
-    sketch1.env.dispose();
-    sketch2.env.dispose();
+    for (const { sketch } of sketches) {
+      sketch.cleanup();
+      sketch.env.dispose();
+    }
     crossfade.dispose();
     postprocessing.dispose();
     renderer.dispose();
+    audio.stream?.getTracks().forEach(track => track.stop());
+    audio.context?.close();
   }
 
   // Use one signal so teardown removes all of the gallery's event listeners.
@@ -207,6 +248,8 @@ function startGallery(canvas) {
     }
     requestFrame();
   }, { passive: true, signal });
+  window.addEventListener('pointerdown', initAudio, { signal });
+  window.addEventListener('keydown', initAudio, { signal });
   window.addEventListener('resize', resize, { signal });
   document.addEventListener('visibilitychange', resetAnimation, { signal });
   reducedMotion.addEventListener('change', resetAnimation, { signal });

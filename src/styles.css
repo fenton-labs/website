@@ -23,8 +23,17 @@ body, h1, p {
 
 .gallery {
   /* The empty document space drives the gallery using native scrolling. */
-  min-height: 240vh;
-  min-height: 240dvh;
+  min-height: var(--gallery-height-vh, 240vh);
+}
+
+@supports (min-height: 100dvh) {
+  .gallery {
+    min-height: var(--gallery-height-dvh, 240dvh);
+  }
+}
+
+.scroll-status[hidden] {
+  display: none;
 }
 
 #artwork {

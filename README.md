@@ -1,6 +1,6 @@
 # Fenton Labs
 
-A small Three.js gallery with two generative sketches. Scroll to fade between Wire Knot and Particle Field.
+A small Three.js gallery of generative sketches. Scroll to fade between them.
 
 ## Local development
 
@@ -22,9 +22,11 @@ Themes affect the surrounding UI, not the colors inside the independent WebGL sk
 
 ## Sketches
 
-Each sketch in `src/sketches/` has a Chromaton-style `_main_.js` class and `_settings_.js`. It adds objects through `env.addScene()`, updates through `animate(effectController)` with `effectController.time` in milliseconds, and releases its resources in `cleanup()`. The shared `RendererUtil` gives each sketch its own scene and camera on the gallery's single WebGL renderer. The sketches use `renderer.orbitControls: false` in their settings so touch gestures scroll the page.
+Each sketch in `src/sketches/` has a Chromaton-style `_main_.js` class and `_settings_.js`. It adds objects through `env.addScene()`, updates through `animate(effectController)` with `effectController.time` in milliseconds, and releases its resources in `cleanup()`. After the first user gesture grants microphone access, `effectController` also carries the page's shared `audioContext` and a per-sketch `audioUtil` (configured from the sketch's `audio` settings block); both are `undefined` until then. The shared `RendererUtil` gives each sketch its own scene and camera on the gallery's single WebGL renderer. The sketches use `renderer.orbitControls: false` in their settings so touch gestures scroll the page.
 
-The gallery renders sketches offscreen and crossfades them before a single shared postprocessing pipeline. Each sketch's `post` settings are its effect preset; parameters and effect wetness transition with the scroll. The gallery keeps scene-dependent `focus` and `ssaa` processing per sketch. Click or tap the artwork for a short glitch; scrolling can also trigger occasional glitches. Interactive controls are excluded, and glitches are disabled for reduced motion.
+Choose and order sketches in `src/sketches.json`: each entry's `id` is the sketch directory name and `name` is its caption. Add, remove, or reorder entries to change the gallery; it must contain at least one. Each selected `_main_.js` must export exactly one sketch constructor, and `_settings_.js` must default-export its settings. New sketch directories matching this convention are discovered automatically. The scroll distance grows with the number of transitions; a single sketch needs no scrolling.
+
+The gallery renders sketches offscreen and crossfades them before a single shared postprocessing pipeline. Between fades, each sketch stays fully visible for a stretch of scrolling; this is based on scroll position rather than elapsed time. Each sketch's `post` settings are its effect preset; parameters and effect wetness transition with the scroll. The gallery keeps scene-dependent `focus` and `ssaa` processing per sketch. Click or tap the artwork for a short glitch; scrolling can also trigger occasional glitches. Interactive controls are excluded, and glitches are disabled for reduced motion.
 
 Glitch controls live in `GLITCH` in `src/main.js`, not in individual sketch presets. `dtSize` is the resolution of the glitch's displacement texture, `amount` controls RGB shift and noise, and `columnSize` controls the width of its distortion bands. Click and scroll strength, duration, chance, and cooldown are configured there too.
 
